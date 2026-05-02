@@ -1,83 +1,91 @@
-# SpeakUp – English Speaking Practice
+# SpeakUp 🎙️
 
-Offline-first PWA for practicing spoken English. Designed for low-end Android devices and low-connectivity environments (rural Indonesia and similar).
+**Free, offline-first English speaking practice app** — designed for low-end Android devices and low-connectivity environments (rural Indonesia and similar).
 
-## How it works
+🔗 **[speakup.pages.dev](https://speakup.pages.dev)**
 
-1. User selects a lesson and phrase
-2. Taps **Listen** → `speechSynthesis` speaks the phrase aloud
-3. Taps **Record** → two things start in parallel:
-   - `MediaRecorder` captures audio buffer
-   - `SpeechRecognition` (Web Speech API) transcribes in real-time
-4. User taps **Stop**
-5. App scores the attempt:
-   - **If online**: Web Speech API transcript → Word Error Rate comparison + duration/volume heuristics
-   - **If offline**: vosk-browser worker transcribes locally → same scoring
-   - **If vosk not loaded**: heuristic-only score (duration + volume)
-6. Feedback shown: score 0–100, word-level diff, plain-English hint
+---
 
-## ASR layers
+## What it does
 
-| Layer | When | Size |
-|-------|------|------|
-| Web Speech API | Online, Chrome | 0 MB |
-| vosk-browser + small model | Offline | ~40 MB (downloaded once) |
-| Heuristic only | Always | 0 MB |
+1. Select a lesson (Greetings, Shopping, Health, Travel, and more)
+2. Tap **Listen** to hear the phrase via text-to-speech
+3. Tap **Record** and repeat the phrase
+4. Get instant feedback — score, word-level diff, and what you actually said
+
+No account. No backend. No cost.
+
+## Features
+
+- **8 lessons · 64 phrases** with Indonesian translations and pronunciation hints
+- **Word-level feedback** — see exactly which words you got right or missed
+- **Free Talk mode** — speak freely and see live transcription
+- **Streak tracking** — daily goal with 5-phrase target
+- **Offline-first PWA** — install to home screen, works without internet after setup
+- **Offline ASR** — downloads vosk speech model (~40 MB, once) for offline transcription
+- **Slow playback** — 🐢 button plays phrases at 0.6× speed
+
+## How ASR works
+
+| Situation | Engine | Quality |
+|-----------|--------|---------|
+| Online | Web Speech API (Google) | Excellent |
+| Offline (after model download) | vosk-browser (Kaldi) | Good |
+| Offline (no model) | Heuristic (duration + volume) | Basic |
+
+Scoring uses Word Error Rate comparison when a transcript is available, heuristics otherwise.
 
 ## Run locally
 
 ```bash
-# Any static server works — must be HTTPS or localhost for mic access
 npx serve .
-# or
-python3 -m http.server 8080
+# open http://localhost:3000 in Chrome
 ```
 
-Open http://localhost:8080 in Chrome (microphone access requires secure context).
+Microphone requires HTTPS or localhost — `npx serve` works.
 
 ## Deploy
 
-**Cloudflare Pages** (recommended — free, HTTPS, global CDN):
+**Cloudflare Pages** (recommended):
+- Connect `favzqn/speakup` repo at `dash.cloudflare.com`
+- Build command: *(empty)*
+- Output directory: `/`
+
+**GitHub Pages:**
 ```bash
-# Connect your GitHub repo at dash.cloudflare.com → Pages → Connect to Git
-# Build command: (none)
-# Output directory: /
+# Enable Pages in repo Settings → Pages → main / root
 ```
 
-**GitHub Pages**:
-```bash
-git init && git add . && git commit -m "init"
-gh repo create speakup --public --push
-# Enable Pages in repo Settings → Pages → main branch / root
-```
+## Offline model setup
 
-## Bundle size
-
-| Asset | Size |
-|-------|------|
-| HTML + CSS + JS | ~28 KB |
-| Lesson JSON | ~4 KB |
-| SVG icon | ~1 KB |
-| vosk.js (CDN) | ~1.5 MB (cached) |
-| Vosk model | ~40 MB (cached after first use) |
-
-First load (online): ~42 MB downloaded once, then fully offline.
+The vosk speech model is hosted in [GitHub Releases](https://github.com/favzqn/speakup/releases/tag/v1.0) (~40 MB). Users download it on first open by tapping **Download now** on the home screen. After that, fully offline.
 
 ## Add lessons
 
-Edit `lessons/beginner.json`. Each phrase needs:
+Edit `lessons/beginner.json`:
+
 ```json
 {
   "text": "The English phrase",
-  "translation": "Terjemahan dalam bahasa Indonesia",
+  "translation": "Terjemahan bahasa Indonesia",
+  "phonetic": "thuh ING-lish FRAYZ",
   "expectedDurationMs": 2000
 }
 ```
 
-`expectedDurationMs` = rough duration of a native speaker saying the phrase at natural speed. Used to score whether the user spoke too fast/slow.
+`expectedDurationMs` — rough native speaker duration in ms. Used to score pacing.
 
-## Known limitations
+## Stack
 
-- Pronunciation accuracy (whether specific phonemes are correct) is not measured — that requires phoneme-level alignment
-- vosk `en-us-small` model has ~85% word accuracy on clear speech; accented speech lower
-- `speechSynthesis` voice quality varies by device; no pre-recorded audio is bundled
+- Vanilla HTML/CSS/JS — no framework
+- [vosk-browser](https://github.com/ccoreilly/vosk-browser) — offline ASR
+- Web Speech API — online ASR
+- Web Audio API — recording
+- Service Worker — offline caching
+- PWA — installable
+
+## Limitations
+
+- Pronunciation accuracy (phoneme-level) not measured — requires forced alignment
+- vosk small model accuracy drops on heavy accents (~85% vs ~97% for Web Speech API)
+- `speechSynthesis` voice quality varies by device
