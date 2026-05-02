@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#1565c0"/>
+  <!-- Microphone capsule -->
+  <rect x="206" y="96" width="100" height="180" rx="50" fill="#ffffff"/>
+  <!-- Stand arc -->
+  <path d="M 146 280 A 110 110 0 0 0 366 280" stroke="#ffffff" stroke-width="28" fill="none" stroke-linecap="round"/>
+  <!-- Stem -->
+  <line x1="256" y1="388" x2="256" y2="432" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+  <!-- Base -->
+  <line x1="186" y1="432" x2="326" y2="432" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+</svg>

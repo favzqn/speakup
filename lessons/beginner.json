@@ -1,0 +1,132 @@
+{
+  "lessons": [
+    {
+      "id": "greetings",
+      "title": "Greetings & Introductions",
+      "icon": "👋",
+      "level": "Beginner",
+      "phrases": [
+        { "text": "Hello, how are you?", "translation": "Halo, apa kabar?", "phonetic": "heh-LOH, how ar YOO", "expectedDurationMs": 1800 },
+        { "text": "I am fine, thank you.", "translation": "Saya baik-baik saja, terima kasih.", "phonetic": "eye am FINE, THANK yoo", "expectedDurationMs": 2000 },
+        { "text": "My name is...", "translation": "Nama saya...", "phonetic": "my NAYM iz", "expectedDurationMs": 1400 },
+        { "text": "Nice to meet you.", "translation": "Senang bertemu dengan Anda.", "phonetic": "NAIS tuh MEET yoo", "expectedDurationMs": 1800 },
+        { "text": "Good morning!", "translation": "Selamat pagi!", "phonetic": "gud MOR-ning", "expectedDurationMs": 1100 },
+        { "text": "Good afternoon.", "translation": "Selamat siang.", "phonetic": "gud af-ter-NOON", "expectedDurationMs": 1400 },
+        { "text": "Good evening.", "translation": "Selamat malam.", "phonetic": "gud EEV-ning", "expectedDurationMs": 1300 },
+        { "text": "See you tomorrow.", "translation": "Sampai jumpa besok.", "phonetic": "see yoo tuh-MOR-oh", "expectedDurationMs": 1600 }
+      ]
+    },
+    {
+      "id": "daily",
+      "title": "Daily Conversations",
+      "icon": "💬",
+      "level": "Beginner",
+      "phrases": [
+        { "text": "What time is it?", "translation": "Jam berapa sekarang?", "phonetic": "wut TIME iz it", "expectedDurationMs": 1600 },
+        { "text": "Where is the bathroom?", "translation": "Di mana kamar mandi?", "phonetic": "wair iz thuh BATH-room", "expectedDurationMs": 1900 },
+        { "text": "Can you help me, please?", "translation": "Bisakah Anda membantu saya?", "phonetic": "kan yoo HELP mee, pleez", "expectedDurationMs": 2100 },
+        { "text": "I don't understand.", "translation": "Saya tidak mengerti.", "phonetic": "eye DONT un-der-STAND", "expectedDurationMs": 1800 },
+        { "text": "Please speak slowly.", "translation": "Tolong berbicara lebih pelan.", "phonetic": "pleez SPEEK SLOH-lee", "expectedDurationMs": 1900 },
+        { "text": "Can you repeat that?", "translation": "Bisakah Anda mengulanginya?", "phonetic": "kan yoo ree-PEET that", "expectedDurationMs": 1900 },
+        { "text": "I would like some water.", "translation": "Saya ingin air.", "phonetic": "eye wud LYK sum WAW-ter", "expectedDurationMs": 2200 },
+        { "text": "Excuse me, sorry.", "translation": "Permisi, maaf.", "phonetic": "ex-KYOOZ mee, SAH-ree", "expectedDurationMs": 1500 }
+      ]
+    },
+    {
+      "id": "work",
+      "title": "Work & School",
+      "icon": "📚",
+      "level": "Intermediate",
+      "phrases": [
+        { "text": "I have a question.", "translation": "Saya punya pertanyaan.", "phonetic": "eye hav uh KWES-chun", "expectedDurationMs": 1700 },
+        { "text": "I will finish it tomorrow.", "translation": "Saya akan menyelesaikannya besok.", "phonetic": "eye wil FIN-ish it tuh-MOR-oh", "expectedDurationMs": 2300 },
+        { "text": "The meeting is at two o'clock.", "translation": "Rapat jam dua.", "phonetic": "thuh MEE-ting iz at TOO uh-KLOK", "expectedDurationMs": 2200 },
+        { "text": "I agree with you.", "translation": "Saya setuju dengan Anda.", "phonetic": "eye uh-GREE with yoo", "expectedDurationMs": 1700 },
+        { "text": "Let me check and get back to you.", "translation": "Biarkan saya periksa dan akan saya kabari.", "phonetic": "let mee CHEK and get BAK tuh yoo", "expectedDurationMs": 2800 },
+        { "text": "Can we reschedule this meeting?", "translation": "Bisakah kita menjadwal ulang rapat ini?", "phonetic": "kan wee ree-SKEJ-ul this MEE-ting", "expectedDurationMs": 2600 },
+        { "text": "Please send me the document.", "translation": "Tolong kirimkan dokumennya.", "phonetic": "pleez SEND mee thuh DOK-yoo-ment", "expectedDurationMs": 2200 },
+        { "text": "I am working from home today.", "translation": "Saya bekerja dari rumah hari ini.", "phonetic": "eye am WER-king from HOME tuh-DAY", "expectedDurationMs": 2400 }
+      ]
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping & Money",
+      "icon": "🛒",
+      "level": "Beginner",
+      "phrases": [
+        { "text": "How much does this cost?", "translation": "Berapa harga ini?", "phonetic": "how MUCH duz this KAWST", "expectedDurationMs": 2000 },
+        { "text": "That is too expensive.", "translation": "Itu terlalu mahal.", "phonetic": "that iz too ex-PEN-siv", "expectedDurationMs": 1900 },
+        { "text": "Do you have a smaller size?", "translation": "Apakah ada ukuran yang lebih kecil?", "phonetic": "doo yoo hav uh SMAW-ler SIZE", "expectedDurationMs": 2300 },
+        { "text": "I will take this one.", "translation": "Saya ambil yang ini.", "phonetic": "eye wil TAYK this WUN", "expectedDurationMs": 1800 },
+        { "text": "Can I pay by card?", "translation": "Bisakah saya bayar dengan kartu?", "phonetic": "kan eye PAY by KARD", "expectedDurationMs": 1900 },
+        { "text": "Do you have a discount?", "translation": "Apakah ada diskon?", "phonetic": "doo yoo hav uh DIS-kount", "expectedDurationMs": 2000 },
+        { "text": "Where is the cashier?", "translation": "Di mana kasirnya?", "phonetic": "wair iz thuh ka-SHEER", "expectedDurationMs": 1800 },
+        { "text": "Can I get a receipt, please?", "translation": "Bisakah saya minta kwitansi?", "phonetic": "kan eye get uh ree-SEET, pleez", "expectedDurationMs": 2200 }
+      ]
+    },
+    {
+      "id": "directions",
+      "title": "Asking for Directions",
+      "icon": "🗺️",
+      "level": "Beginner",
+      "phrases": [
+        { "text": "Where is the nearest hospital?", "translation": "Di mana rumah sakit terdekat?", "phonetic": "wair iz thuh NEER-est HOS-pit-ul", "expectedDurationMs": 2400 },
+        { "text": "Turn left at the traffic light.", "translation": "Belok kiri di lampu merah.", "phonetic": "tern LEFT at thuh TRA-fik lyt", "expectedDurationMs": 2300 },
+        { "text": "Go straight ahead.", "translation": "Jalan terus.", "phonetic": "go STRAYT uh-HED", "expectedDurationMs": 1500 },
+        { "text": "How far is it from here?", "translation": "Seberapa jauh dari sini?", "phonetic": "how FAR iz it from HEER", "expectedDurationMs": 2000 },
+        { "text": "Is there a bus stop nearby?", "translation": "Apakah ada halte bus di dekat sini?", "phonetic": "iz thair uh BUS stop NEER-by", "expectedDurationMs": 2300 },
+        { "text": "Turn right after the bridge.", "translation": "Belok kanan setelah jembatan.", "phonetic": "tern RYT AF-ter thuh BRIJ", "expectedDurationMs": 2200 },
+        { "text": "It is about ten minutes walk.", "translation": "Sekitar sepuluh menit berjalan kaki.", "phonetic": "it iz uh-BOWT TEN MIN-its wawk", "expectedDurationMs": 2500 },
+        { "text": "Can you show me on the map?", "translation": "Bisakah Anda tunjukkan di peta?", "phonetic": "kan yoo SHOH mee on thuh MAP", "expectedDurationMs": 2200 }
+      ]
+    },
+    {
+      "id": "food",
+      "title": "Food & Restaurant",
+      "icon": "🍽️",
+      "level": "Beginner",
+      "phrases": [
+        { "text": "A table for two, please.", "translation": "Meja untuk dua orang, tolong.", "phonetic": "uh TAY-bul for TOO, pleez", "expectedDurationMs": 2000 },
+        { "text": "Can I see the menu?", "translation": "Boleh saya lihat menunya?", "phonetic": "kan eye see thuh MEN-yoo", "expectedDurationMs": 1800 },
+        { "text": "I would like to order now.", "translation": "Saya ingin memesan sekarang.", "phonetic": "eye wud LYK tuh OR-der now", "expectedDurationMs": 2200 },
+        { "text": "This food is delicious.", "translation": "Makanan ini enak.", "phonetic": "this FOOD iz deh-LISH-us", "expectedDurationMs": 1900 },
+        { "text": "I am allergic to peanuts.", "translation": "Saya alergi kacang.", "phonetic": "eye am uh-LER-jik tuh PEE-nuts", "expectedDurationMs": 2200 },
+        { "text": "Can I have the bill, please?", "translation": "Boleh minta tagihannya?", "phonetic": "kan eye hav thuh BIL, pleez", "expectedDurationMs": 2000 },
+        { "text": "Is this dish spicy?", "translation": "Apakah hidangan ini pedas?", "phonetic": "iz this DISH SPAI-see", "expectedDurationMs": 1800 },
+        { "text": "I will have the same as that.", "translation": "Saya pesan yang sama dengan itu.", "phonetic": "eye wil HAV thuh SAYM az that", "expectedDurationMs": 2300 }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health & Body",
+      "icon": "🏥",
+      "level": "Intermediate",
+      "phrases": [
+        { "text": "I have a headache.", "translation": "Kepala saya sakit.", "phonetic": "eye hav uh HED-ayk", "expectedDurationMs": 1700 },
+        { "text": "I feel dizzy.", "translation": "Saya merasa pusing.", "phonetic": "eye feel DIZ-ee", "expectedDurationMs": 1400 },
+        { "text": "I need to see a doctor.", "translation": "Saya perlu ke dokter.", "phonetic": "eye need tuh see uh DOK-ter", "expectedDurationMs": 2000 },
+        { "text": "Where does it hurt?", "translation": "Di mana yang sakit?", "phonetic": "wair duz it HERT", "expectedDurationMs": 1600 },
+        { "text": "I have been sick for three days.", "translation": "Saya sudah sakit tiga hari.", "phonetic": "eye hav bin SIK for THREE dayz", "expectedDurationMs": 2400 },
+        { "text": "Please take this medicine twice a day.", "translation": "Tolong minum obat ini dua kali sehari.", "phonetic": "pleez TAYK this MED-ih-sin TWAIS uh day", "expectedDurationMs": 3000 },
+        { "text": "I am feeling much better now.", "translation": "Saya merasa jauh lebih baik sekarang.", "phonetic": "eye am FEEL-ing much BET-er now", "expectedDurationMs": 2400 },
+        { "text": "Do I need a prescription?", "translation": "Apakah saya memerlukan resep?", "phonetic": "doo eye need uh preh-SKRIP-shun", "expectedDurationMs": 2200 }
+      ]
+    },
+    {
+      "id": "travel",
+      "title": "Travel & Transport",
+      "icon": "✈️",
+      "level": "Intermediate",
+      "phrases": [
+        { "text": "Where is the train station?", "translation": "Di mana stasiun kereta?", "phonetic": "wair iz thuh TRAYN STAY-shun", "expectedDurationMs": 2100 },
+        { "text": "One ticket to Jakarta, please.", "translation": "Satu tiket ke Jakarta, tolong.", "phonetic": "wun TIK-et tuh juh-KAR-tuh, pleez", "expectedDurationMs": 2400 },
+        { "text": "What time does the bus leave?", "translation": "Jam berapa bus berangkat?", "phonetic": "wut TIME duz thuh BUS leev", "expectedDurationMs": 2200 },
+        { "text": "Is this seat taken?", "translation": "Apakah kursi ini sudah ditempati?", "phonetic": "iz this SEET TAY-ken", "expectedDurationMs": 1800 },
+        { "text": "I missed my flight.", "translation": "Saya ketinggalan pesawat.", "phonetic": "eye MIST my FLYT", "expectedDurationMs": 1800 },
+        { "text": "My luggage is lost.", "translation": "Koper saya hilang.", "phonetic": "my LUG-ij iz LAWST", "expectedDurationMs": 1800 },
+        { "text": "Can I book a taxi?", "translation": "Bisakah saya pesan taksi?", "phonetic": "kan eye BOK uh TAK-see", "expectedDurationMs": 1900 },
+        { "text": "How long is the journey?", "translation": "Berapa lama perjalanannya?", "phonetic": "how LONG iz thuh JER-nee", "expectedDurationMs": 2000 }
+      ]
+    }
+  ]
+}

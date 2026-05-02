@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>SpeakUp – English Practice</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1565c0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:   #1565c0;
+      --blue2:  #1e88e5;
+      --green:  #2e7d32;
+      --green2: #43a047;
+      --red:    #c62828;
+      --red2:   #e53935;
+      --yellow: #f9a825;
+      --bg:     #0d1117;
+      --card:   #161b22;
+      --card2:  #21262d;
+      --text:   #e6edf3;
+      --muted:  #8b949e;
+      --radius: 14px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 480px;
+      margin: 0 auto;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    /* ── Screens ─────────────────────────────────────────────────────── */
+    .screen { display: none; width: 100%; min-height: 100dvh; padding: 24px 20px; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* ── Home ────────────────────────────────────────────────────────── */
+    .home-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+    .app-icon { font-size: 72px; }
+    .app-title { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+    .app-sub { font-size: 16px; color: var(--muted); line-height: 1.5; max-width: 280px; }
+    .home-footer { text-align: center; padding-bottom: 16px; font-size: 12px; color: var(--muted); }
+
+    /* ── Buttons ─────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 16px 24px; border: none; border-radius: var(--radius);
+      font-size: 16px; font-weight: 600; cursor: pointer; width: 100%;
+      transition: filter 0.15s, transform 0.1s; touch-action: manipulation;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); filter: brightness(0.88); }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
+    .btn-primary { background: var(--blue2); color: #fff; }
+    .btn-outline  { background: transparent; color: var(--text); border: 1.5px solid rgba(255,255,255,0.18); }
+
+    /* ── Lesson list ─────────────────────────────────────────────────── */
+    .screen-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+    .lesson-card {
+      background: var(--card); border-radius: var(--radius); padding: 18px 16px;
+      margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 14px;
+      border: 1px solid rgba(255,255,255,0.06); transition: background 0.15s;
+    }
+    .lesson-card:active { background: var(--card2); }
+    .lesson-icon { font-size: 30px; flex-shrink: 0; }
+    .lesson-info { flex: 1; min-width: 0; }
+    .lesson-name { font-size: 17px; font-weight: 600; }
+    .lesson-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .lesson-prog { font-size: 13px; color: var(--green2); margin-top: 3px; }
+    .lesson-arrow { font-size: 22px; color: var(--muted); flex-shrink: 0; }
+
+    /* ── Practice header ─────────────────────────────────────────────── */
+    .practice-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .back-btn { background: none; border: none; color: var(--text); font-size: 26px; cursor: pointer; padding: 2px 6px 2px 0; line-height: 1; }
+    .practice-title { font-size: 17px; font-weight: 600; flex: 1; }
+    .phrase-counter { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+    /* ── Progress bar ────────────────────────────────────────────────── */
+    .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-bottom: 20px; }
+    .progress-bar { height: 100%; background: var(--blue2); border-radius: 2px; transition: width 0.4s ease; }
+
+    /* ── Phrase card ─────────────────────────────────────────────────── */
+    .phrase-card {
+      background: var(--card); border-radius: var(--radius); padding: 28px 22px;
+      margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.07);
+      min-height: 140px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    }
+    .phrase-text { font-size: 26px; font-weight: 700; line-height: 1.35; }
+    .phrase-translation { font-size: 15px; color: var(--muted); }
+
+    /* ── Listen button ───────────────────────────────────────────────── */
+    #listen-btn {
+      background: var(--card); border: 1.5px solid var(--blue2); color: var(--blue2);
+      margin-bottom: 4px;
+    }
+    #listen-btn.playing { background: rgba(30,136,229,0.12); }
+
+    /* ── Record section ──────────────────────────────────────────────── */
+    .record-section { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; }
+    .record-btn {
+      width: 80px; height: 80px; border-radius: 50%; border: none;
+      background: var(--red2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 30px;
+      box-shadow: 0 4px 20px rgba(229,57,53,0.4); transition: all 0.2s;
+      touch-action: manipulation;
+    }
+    .record-btn.recording {
+      background: var(--red); animation: pulse 1.2s ease-in-out infinite;
+    }
+    .record-btn:disabled { background: #333; box-shadow: none; }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 6px rgba(229,57,53,0.25); }
+      50%      { box-shadow: 0 0 0 18px rgba(229,57,53,0.08); }
+    }
+    .record-label { font-size: 14px; color: var(--muted); }
+    .timer-display { font-size: 18px; font-weight: 600; color: var(--red2); font-variant-numeric: tabular-nums; min-height: 26px; }
+
+    /* ── Status / feedback ───────────────────────────────────────────── */
+    .status-msg { text-align: center; font-size: 14px; color: var(--muted); min-height: 20px; margin-bottom: 16px; }
+
+    .feedback-card {
+      display: none; background: var(--card); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.07);
+    }
+    .feedback-card.visible { display: block; }
+
+    .score-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .score-circle {
+      width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
+    }
+    .score-circle.high { background: rgba(46,125,50,0.2);  color: var(--green2); border: 2px solid var(--green2); }
+    .score-circle.mid  { background: rgba(249,168,37,0.2); color: var(--yellow); border: 2px solid var(--yellow); }
+    .score-circle.low  { background: rgba(198,40,40,0.2);  color: var(--red2);   border: 2px solid var(--red2); }
+    .feedback-body { flex: 1; min-width: 0; }
+    .feedback-emoji { font-size: 24px; }
+    .feedback-message { font-size: 15px; line-height: 1.5; margin-top: 4px; }
+
+    /* ── Word diff ───────────────────────────────────────────────────── */
+    #word-diff { margin-top: 14px; font-size: 18px; font-weight: 600; line-height: 1.8; }
+    .word { padding: 2px 4px; border-radius: 4px; }
+    .word-correct { color: var(--green2); }
+    .word-missing  { color: var(--red2); text-decoration: underline wavy; }
+    .word-wrong    { color: var(--yellow); }
+
+    /* ── Nav row ─────────────────────────────────────────────────────── */
+    .nav-row { display: flex; gap: 10px; margin-top: auto; padding-top: 8px; }
+    .nav-row .btn { flex: 1; }
+
+    /* ── Completion ──────────────────────────────────────────────────── */
+    .complete-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+    .complete-icon { font-size: 80px; }
+    .complete-title { font-size: 28px; font-weight: 800; }
+    .complete-sub { font-size: 16px; color: var(--muted); }
+    .final-score { font-size: 64px; font-weight: 900; color: var(--green2); line-height: 1; }
+    .final-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+
+    /* ── History dots ────────────────────────────────────────────────── */
+    .hdot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+      display: inline-block;
+    }
+    .hdot-high { background: var(--green2); }
+    .hdot-mid  { background: var(--yellow); }
+    .hdot-low  { background: var(--red2); }
+
+    /* ── Offline / install banners ───────────────────────────────────── */
+    .top-banner { width: 100%; text-align: center; padding: 10px 16px; font-size: 13px; font-weight: 500; }
+    .offline-banner { background: rgba(249,168,37,0.15); color: var(--yellow); }
+    .offline-banner.hidden { display: none; }
+    #install-btn { display: none; background: rgba(30,136,229,0.15); border: 1px solid var(--blue2); color: var(--blue2); margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- Offline indicator -->
+<div id="offline-banner" class="top-banner offline-banner hidden">⚡ Offline — app still works</div>
+
+<!-- ── Home ──────────────────────────────────────────────────────────────── -->
+<div id="screen-home" class="screen active">
+  <div class="home-hero">
+    <div class="app-icon">🎙️</div>
+    <div class="app-title">SpeakUp</div>
+    <div class="app-sub">Practice English by listening and repeating. Build confidence step by step.</div>
+    <div id="streak-badge" style="display:none;background:var(--card);border-radius:var(--radius);padding:14px 24px;border:1px solid rgba(255,255,255,0.07);min-width:240px">
+      <div style="font-size:24px;font-weight:800" id="streak-text"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px" id="streak-sub"></div>
+      <div style="margin-top:10px;height:6px;background:rgba(255,255,255,0.08);border-radius:3px">
+        <div id="daily-bar" style="height:100%;background:var(--green2);border-radius:3px;transition:width 0.4s ease;width:0%"></div>
+      </div>
+    </div>
+    <button id="btn-start" class="btn btn-primary" style="max-width:280px;margin-top:8px">Start Practicing</button>
+    <button id="btn-freetalk" class="btn btn-outline" style="max-width:280px">🗣️ Free Talk</button>
+    <button id="install-btn" class="btn" style="max-width:280px">📲 Add to Home Screen</button>
+
+    <!-- Offline model download card — shown on first open -->
+    <div id="offline-model-card" style="display:none;width:100%;max-width:320px;background:var(--card);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius);padding:16px 18px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:22px">📥</span>
+        <div>
+          <div style="font-size:14px;font-weight:700">Download offline model</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">~40 MB · one-time · works without internet</div>
+        </div>
+      </div>
+      <div id="dl-progress-wrap" style="display:none;margin-bottom:10px">
+        <div style="height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden">
+          <div id="dl-bar" style="height:100%;width:0%;background:var(--blue2);border-radius:3px;transition:width 0.3s"></div>
+        </div>
+        <div id="dl-label" style="font-size:12px;color:var(--muted);margin-top:5px">Downloading…</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button id="btn-dl-model" class="btn btn-primary" style="flex:2;padding:10px 12px;font-size:14px">Download now</button>
+        <button id="btn-dl-skip"  class="btn btn-outline" style="flex:1;padding:10px 12px;font-size:14px">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-footer" style="margin-top:16px">Free · Offline-capable · No account needed</div>
+</div>
+
+<!-- ── Lessons ────────────────────────────────────────────────────────────── -->
+<div id="screen-lessons" class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+    <button class="back-btn" id="btn-back-home">‹</button>
+    <div class="screen-title" style="margin-bottom:0">Choose a Lesson</div>
+  </div>
+  <div id="lesson-list"></div>
+</div>
+
+<!-- ── Practice ───────────────────────────────────────────────────────────── -->
+<div id="screen-practice" class="screen">
+  <div class="practice-header">
+    <button class="back-btn" id="btn-back-lessons">‹</button>
+    <div id="practice-title" class="practice-title"></div>
+    <div id="phrase-counter" class="phrase-counter"></div>
+  </div>
+
+  <div class="progress-track">
+    <div id="progress-bar" class="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div class="phrase-card">
+    <div id="phrase-text" class="phrase-text"></div>
+    <div id="phrase-translation" class="phrase-translation"></div>
+    <div id="phrase-phonetic" style="display:none;font-size:14px;color:var(--blue2);margin-top:8px;font-style:italic"></div>
+    <button id="btn-phonetic" style="display:none;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 0 0;text-align:left">🔤 Show pronunciation hint</button>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:4px">
+    <button id="listen-btn" class="btn" style="flex:1">▶ Listen</button>
+    <button id="slow-btn" class="btn btn-outline" style="width:auto;padding:16px 14px" title="Slow speed">🐢</button>
+  </div>
+
+  <div class="record-section">
+    <button id="record-btn" class="record-btn">🎙️</button>
+    <div id="record-label" class="record-label">Tap to record</div>
+    <div id="timer-display" class="timer-display"></div>
+  </div>
+
+  <div id="live-transcript" style="display:none;min-height:28px;text-align:center;font-size:16px;color:#8b949e;font-style:italic;margin-bottom:8px;padding:0 8px"></div>
+  <div id="status-msg" class="status-msg"></div>
+
+  <div id="feedback-card" class="feedback-card">
+    <div class="score-row">
+      <div id="score-circle" class="score-circle">—</div>
+      <div class="feedback-body">
+        <div id="feedback-emoji" class="feedback-emoji"></div>
+        <div id="feedback-message" class="feedback-message"></div>
+      </div>
+    </div>
+    <div id="history-dots" style="display:none;margin-bottom:10px;display:flex;gap:6px;align-items:center">
+      <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Last tries</span>
+    </div>
+    <div id="word-diff" style="display:none"></div>
+    <div id="transcript-row" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07)">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin-bottom:6px">You said</div>
+      <div id="transcript-text" style="font-size:16px;color:var(--text);line-height:1.5"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button id="btn-prev" class="btn btn-outline" style="visibility:hidden">← Prev</button>
+    <button id="btn-next" class="btn btn-primary">Next →</button>
+  </div>
+</div>
+
+<!-- ── Completion ─────────────────────────────────────────────────────────── -->
+<div id="screen-complete" class="screen">
+  <div class="progress-track">
+    <div id="progress-bar-done" class="progress-bar" style="width:100%"></div>
+  </div>
+  <div class="complete-hero">
+    <div class="complete-icon">🏆</div>
+    <div class="complete-title">Lesson Complete!</div>
+    <div class="final-score" id="final-score">0</div>
+    <div class="final-label">average score</div>
+    <div id="final-phrases" class="complete-sub"></div>
+    <div id="completion-msg" class="complete-sub" style="font-weight:600;color:var(--text)"></div>
+  </div>
+  <div class="nav-row">
+    <button id="btn-retry" class="btn btn-outline">Retry Lesson</button>
+    <button id="btn-home" class="btn btn-primary">Home</button>
+  </div>
+</div>
+
+<!-- ── Free Talk ───────────────────────────────────────────────────────────── -->
+<div id="screen-freetalk" class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
+    <button class="back-btn" id="btn-freetalk-back">‹</button>
+    <div class="screen-title" style="margin-bottom:0">Free Talk</div>
+  </div>
+
+  <div style="background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.07);flex:1;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted)">What you said</div>
+    <div id="ft-transcript" style="font-size:20px;font-weight:500;line-height:1.6;color:var(--text);flex:1;min-height:120px">
+      Tap record and speak freely. Your words will appear here.
+    </div>
+    <div id="ft-stats" style="display:none;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,0.07);padding-top:10px"></div>
+  </div>
+
+  <div class="record-section">
+    <button id="ft-record-btn" class="record-btn">🎙️</button>
+    <div id="ft-record-label" class="record-label">Tap to record</div>
+    <div id="ft-timer" class="timer-display"></div>
+  </div>
+
+  <button id="ft-clear" class="btn btn-outline" style="margin-top:8px">Clear</button>
+</div>
+
+<script src="js/scorer.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/asr.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

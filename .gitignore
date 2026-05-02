@@ -1,0 +1,4 @@
+models/*.tar.gz
+models/*.zip
+.claude/
+CLAUDE.md
