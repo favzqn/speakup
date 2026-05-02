@@ -31,7 +31,7 @@ const App = (() => {
   }
 
   // ─── Boot ─────────────────────────────────────────────────────────────────
-  const MODEL_URL = '/models/vosk-model-small-en-us-0.15.tar.gz';
+  const MODEL_URL = 'https://github.com/favzqn/speakup/releases/download/v1.0/vosk-model-small-en-us-0.15.tar.gz';
   const MODEL_KEY = 'vosk_model_ready';
 
   async function init() {
