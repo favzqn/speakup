@@ -96,15 +96,36 @@ function levenshteinWords(a, b) {
 
 /**
  * Returns array of { word, status: 'correct'|'wrong'|'missing' }
- * based on greedy alignment of actual → expected words.
+ * based on Levenshtein alignment of actual → expected words.
  */
 function alignWords(actual, expected) {
-  // Build a set of actual words for quick lookup
-  const actualSet = new Set(actual);
-  return expected.map(word => ({
-    word,
-    status: actualSet.has(word) ? 'correct' : 'missing',
-  }));
+  const m = actual.length, n = expected.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) =>
+    Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
+  );
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = actual[i - 1] === expected[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+
+  const results = [];
+  let i = m, j = n;
+  while (j > 0) {
+    if (i > 0 && actual[i - 1] === expected[j - 1]) {
+      results.unshift({ word: expected[j - 1], status: 'correct' });
+      i--; j--;
+    } else if (i > 0 && j > 0 && dp[i - 1][j - 1] <= dp[i - 1][j] && dp[i - 1][j - 1] <= dp[i][j - 1]) {
+      results.unshift({ word: expected[j - 1], status: 'wrong' });
+      i--; j--;
+    } else {
+      results.unshift({ word: expected[j - 1], status: 'missing' });
+      j--;
+    }
+  }
+  return results;
 }
 
 // ─── Audio helpers ───────────────────────────────────────────────────────────

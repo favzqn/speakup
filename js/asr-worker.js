@@ -50,17 +50,11 @@ function transcribe(audio, sampleRate) {
   try {
     const pcm = sampleRate !== 16000 ? resample(audio, sampleRate, 16000) : audio;
 
-    // acceptWaveform triggers the 'result' event synchronously or near-sync
-    recognizer.acceptWaveform(pcm);
+    // acceptWaveformFloat takes Float32Array directly; acceptWaveform expects AudioBuffer
+    recognizer.acceptWaveformFloat(pcm, 16000);
 
-    // Force final result flush
-    const final = recognizer.retrieveFinalResult();
-    const text = (final && final.text) || (final && final.result && final.result.text) || '';
-
-    // If retrieveFinalResult returned something, use it; otherwise result event already fired
-    if (text.trim()) {
-      postMessage({ type: 'result', text: text.trim() });
-    }
+    // Flush final result — the 'result' event handler will post the transcript back
+    recognizer.retrieveFinalResult();
   } catch (e) {
     postMessage({ type: 'error', message: e.message });
   }
