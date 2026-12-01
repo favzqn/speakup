@@ -1,4 +1,4 @@
-const CACHE = 'speakup-v11';
+const CACHE = 'speakup-v12';
 
 const PRECACHE = [
   '/',

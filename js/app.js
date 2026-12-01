@@ -40,6 +40,11 @@ const App = (() => {
     bindEvents();
     updateOfflineBanner();
     renderStreak();
+    buildBrandWave();
+    buildMeter($('level-meter'));
+    buildMeter($('ft-meter'));
+    resetMeter($('level-meter'));
+    resetMeter($('ft-meter'));
     window.addEventListener('online', updateOfflineBanner);
     window.addEventListener('offline', updateOfflineBanner);
 
@@ -47,7 +52,7 @@ const App = (() => {
 
     asr.onProgress = ({ loaded, total, text }) => {
       const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
-      $('dl-bar').style.width = pct + '%';
+      $('dl-bar').style.transform = `scaleX(${pct / 100})`;
       $('dl-label').textContent = text || `${pct}% downloaded…`;
     };
 
@@ -57,11 +62,11 @@ const App = (() => {
       $('dl-progress-wrap').style.display = 'none';
       // Update home subtitle to show offline ready
       const sub = document.querySelector('.app-sub');
-      if (sub) sub.textContent = '✓ Offline ready · Practice English anywhere';
+      if (sub) sub.textContent = 'Offline ready · Practice English anywhere';
     };
 
     asr.onError = (msg) => {
-      $('dl-label').textContent = '⚠ Download failed. Check connection and retry.';
+      $('dl-label').textContent = 'Download failed. Check connection and retry.';
       $('btn-dl-model').textContent = 'Retry';
       $('btn-dl-model').disabled = false;
     };
@@ -83,7 +88,7 @@ const App = (() => {
       lessons = data.lessons || [data];
     } catch {
       lessons = [{
-        id: 'fallback', title: 'Basic Greetings', icon: '👋', level: 'Beginner',
+        id: 'fallback', title: 'Basic Greetings', icon: 'book', level: 'Beginner',
         phrases: [
           { text: 'Hello, how are you?', translation: 'Halo, apa kabar?', phonetic: 'heh-LOH, how ar YOO', expectedDurationMs: 1800 },
           { text: 'My name is...', translation: 'Nama saya...', phonetic: 'my NAYM iz', expectedDurationMs: 1400 },
@@ -104,13 +109,13 @@ const App = (() => {
       const card = document.createElement('div');
       card.className = 'lesson-card';
       card.innerHTML = `
-        <div class="lesson-icon">${l.icon || '📚'}</div>
+        <div class="icon-box">${icon(l.icon || 'book')}</div>
         <div class="lesson-info">
           <div class="lesson-name">${l.title}</div>
           <div class="lesson-meta">${l.phrases.length} phrases · ${l.level || 'Beginner'}</div>
-          ${prog.done > 0 ? `<div class="lesson-prog">✓ ${prog.done}/${l.phrases.length} · avg ${prog.avg}</div>` : ''}
+          ${prog.done > 0 ? `<div class="lesson-prog">${prog.done}/${l.phrases.length} · avg ${prog.avg}</div>` : ''}
         </div>
-        <div class="lesson-arrow">›</div>`;
+        <div class="lesson-arrow"><svg class="ic"><use href="#i-chevron-right"/></svg></div>`;
       card.addEventListener('click', () => startLesson(i));
       list.appendChild(card);
     });
@@ -160,16 +165,19 @@ const App = (() => {
     badge.style.display = 'block';
 
     const pct = Math.min(100, (todayCount / DAILY_GOAL) * 100);
-    $('daily-bar').style.width = pct + '%';
+    $('daily-bar').style.transform = `scaleX(${pct / 100})`;
 
+    const flame = $('streak-flame'), target = $('streak-target');
     if (days > 0) {
-      $('streak-text').textContent = `🔥 ${days} day streak`;
+      $('streak-text').textContent = `${days} day streak`;
+      flame.classList.remove('hide'); target.classList.add('hide');
     } else {
-      $('streak-text').textContent = '🎯 Start your streak';
+      $('streak-text').textContent = 'Start your streak';
+      flame.classList.add('hide'); target.classList.remove('hide');
     }
 
     $('streak-sub').textContent = todayCount >= DAILY_GOAL
-      ? `✓ Daily goal done! (${todayCount} phrases)`
+      ? `Daily goal done · ${todayCount} phrases`
       : `${todayCount} / ${DAILY_GOAL} phrases today`;
   }
 
@@ -222,20 +230,21 @@ const App = (() => {
     $('phrase-counter').textContent = `${phraseIdx + 1} / ${lesson.phrases.length}`;
     $('phrase-text').textContent = phrase.text;
     $('phrase-translation').textContent = phrase.translation || '';
-    $('progress-bar').style.width = `${(phraseIdx / lesson.phrases.length) * 100}%`;
+    $('progress-bar').style.transform = `scaleX(${phraseIdx / lesson.phrases.length})`;
 
     // Phonetic hint
     const hasPhonetic = !!phrase.phonetic;
-    $('btn-phonetic').style.display = hasPhonetic ? 'block' : 'none';
+    $('btn-phonetic').style.display = hasPhonetic ? 'inline-flex' : 'none';
     $('phrase-phonetic').style.display = 'none';
     $('phrase-phonetic').textContent = phrase.phonetic || '';
+    $('phonetic-label').textContent = 'Show pronunciation hint';
 
     // History dots
     const hist = getPhraseHistory(lesson.id, phraseIdx);
     const dotsEl = $('history-dots');
     if (hist.length > 0) {
       dotsEl.style.display = 'flex';
-      dotsEl.innerHTML = '<span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-right:2px">Last tries</span>'
+      dotsEl.innerHTML = '<span class="history-label">Last tries</span>'
         + hist.map(s => `<span class="hdot ${s >= 70 ? 'hdot-high' : s >= 45 ? 'hdot-mid' : 'hdot-low'}" title="${s}"></span>`).join('');
     } else {
       dotsEl.style.display = 'none';
@@ -246,9 +255,10 @@ const App = (() => {
     $('word-diff').style.display = 'none';
     $('live-transcript').style.display = 'none';
     setRecordIdle();
+    resetMeter($('level-meter'));
     $('timer-display').textContent = '';
-    $('status-msg').textContent = 'Listen to the phrase, then record yourself.';
-    $('btn-next').textContent = phraseIdx >= lesson.phrases.length - 1 ? 'Finish' : 'Next →';
+    $('status-msg').textContent = 'Listen to the phrase, then record yourself';
+    $('btn-next-label').textContent = phraseIdx >= lesson.phrases.length - 1 ? 'Finish' : 'Next';
     $('btn-prev').style.visibility = phraseIdx === 0 ? 'hidden' : 'visible';
 
     state = S.IDLE;
@@ -260,15 +270,17 @@ const App = (() => {
     const phrase = lesson.phrases[phraseIdx];
     state = S.SPEAKING;
     const btn = $('listen-btn');
-    btn.textContent = '⏸ Playing…';
+    $('listen-label').textContent = 'Playing…';
+    btn.querySelector('use').setAttribute('href', '#i-pause');
     btn.classList.add('playing');
-    $('status-msg').textContent = rate < 1 ? 'Slow version…' : 'Listen carefully…';
+    $('status-msg').textContent = rate < 1 ? 'Slow version' : 'Listen carefully';
 
     speakAt(phrase.text, rate, () => {
       state = S.IDLE;
-      btn.textContent = '▶ Listen';
+      $('listen-label').textContent = 'Listen';
+      btn.querySelector('use').setAttribute('href', '#i-play');
       btn.classList.remove('playing');
-      $('status-msg').textContent = 'Now try repeating it!';
+      $('status-msg').textContent = 'Now try repeating it';
     });
   }
 
@@ -285,10 +297,11 @@ const App = (() => {
 
     state = S.RECORDING;
     $('feedback-card').classList.remove('visible');
-    $('record-btn').classList.add('recording');
-    $('record-btn').textContent = '⏹';
+    setRecordingUI($('record-btn'), true);
     $('record-label').textContent = 'Recording… tap to stop';
-    $('status-msg').textContent = 'Speak now!';
+    $('status-msg').textContent = 'Speak now';
+    $('timer-display').classList.add('live');
+    startMeter(recorder, $('level-meter'), () => state === S.RECORDING);
 
     recordStart = Date.now();
     timerInterval = setInterval(tickTimer, 100);
@@ -306,8 +319,9 @@ const App = (() => {
     recorder.onError = () => {
       clearTimer();
       setRecordIdle();
+      resetMeter($('level-meter'));
       state = S.IDLE;
-      $('status-msg').textContent = 'Recording failed. Please try again.';
+      $('status-msg').textContent = 'Recording failed — try again';
     };
     recorder.start(10000);
   }
@@ -315,6 +329,7 @@ const App = (() => {
   function stopRecord() {
     clearTimer();
     $('timer-display').textContent = '';
+    cancelMeter();
     asr.stopWebSpeech();
     recorder.stop();
   }
@@ -377,9 +392,67 @@ const App = (() => {
   function clearTimer() { clearInterval(timerInterval); timerInterval = null; }
 
   function setRecordIdle() {
-    $('record-btn').classList.remove('recording');
-    $('record-btn').textContent = '🎙️';
+    setRecordingUI($('record-btn'), false);
     $('record-label').textContent = 'Tap to record';
+    $('timer-display').classList.remove('live');
+  }
+
+  // ─── Level meter (signature) ──────────────────────────────────────────────
+  const METER_BARS = 48;
+  let meterRaf = null;
+  let meterHist = new Array(METER_BARS).fill(0.06);
+
+  function icon(name) { return `<svg class="ic"><use href="#i-${name}"/></svg>`; }
+
+  function setRecordingUI(btn, on) {
+    btn.classList.toggle('recording', on);
+    const svgs = btn.querySelectorAll('svg');
+    svgs[0].classList.toggle('hide', on);
+    svgs[1].classList.toggle('hide', !on);
+  }
+
+  function buildMeter(el) { el.innerHTML = '<i></i>'.repeat(METER_BARS); }
+
+  function paintMeter(el) {
+    const bars = el.children;
+    for (let i = 0; i < bars.length; i++) bars[i].style.transform = `scaleY(${meterHist[i]})`;
+  }
+
+  function cancelMeter() { cancelAnimationFrame(meterRaf); meterRaf = null; }
+
+  function resetMeter(el) {
+    cancelMeter();
+    meterHist.fill(0.06);
+    el.classList.add('idle');
+    paintMeter(el);
+  }
+
+  function startMeter(rec, el, isLive) {
+    el.classList.remove('idle');
+    meterHist.fill(0.06);
+    paintMeter(el);
+    cancelMeter();
+    const step = () => {
+      if (!isLive()) return;
+      const lvl = Math.min(1, Math.max(0.06, rec.getLevel() * 5 + 0.06));
+      meterHist.push(lvl); meterHist.shift();
+      paintMeter(el);
+      meterRaf = requestAnimationFrame(step);
+    };
+    meterRaf = requestAnimationFrame(step);
+  }
+
+  function buildBrandWave() {
+    const wave = $('brand-wave');
+    const n = 44;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const env = Math.sin(t * Math.PI);
+      const v = 0.1 + 0.9 * env * (0.35 + 0.65 * Math.abs(Math.sin(t * Math.PI * 6)));
+      const bar = document.createElement('i');
+      bar.style.transform = `scaleY(${v.toFixed(3)})`;
+      wave.appendChild(bar);
+    }
   }
 
   // ─── Feedback ─────────────────────────────────────────────────────────────
@@ -388,7 +461,6 @@ const App = (() => {
     circle.textContent = result.score;
     circle.className = 'score-circle ' + (result.score >= 70 ? 'high' : result.score >= 45 ? 'mid' : 'low');
 
-    $('feedback-emoji').textContent = result.emoji;
     $('feedback-message').textContent = result.message;
 
     // Word diff
@@ -413,16 +485,16 @@ const App = (() => {
 
     // Streak milestone
     if (streak && streak.todayCount === DAILY_GOAL) {
-      $('status-msg').textContent = `🎉 Daily goal reached! ${streak.days} day streak!`;
+      $('status-msg').textContent = `Daily goal reached · ${streak.days} day streak`;
     } else {
-      $('status-msg').textContent = 'Record again or tap Next.';
+      $('status-msg').textContent = 'Record again or tap Next';
     }
 
     // Refresh history dots with updated scores
     const hist = getPhraseHistory(lesson.id, phraseIdx);
     const dotsEl = $('history-dots');
     dotsEl.style.display = 'flex';
-    dotsEl.innerHTML = '<span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-right:2px">Last tries</span>'
+    dotsEl.innerHTML = '<span class="history-label">Last tries</span>'
       + hist.map(s => `<span class="hdot ${s >= 70 ? 'hdot-high' : s >= 45 ? 'hdot-mid' : 'hdot-low'}" title="${s}"></span>`).join('');
 
     $('feedback-card').classList.add('visible');
@@ -444,10 +516,12 @@ const App = (() => {
   function showComplete() {
     const avg = sessionScores.length
       ? Math.round(sessionScores.reduce((a, b) => a + b) / sessionScores.length) : 0;
-    $('final-score').textContent = avg;
+    const fs = $('final-score');
+    fs.textContent = avg;
+    fs.className = 'final-score ' + (avg >= 70 ? 'high' : avg >= 45 ? 'mid' : 'low');
     $('final-phrases').textContent = `${sessionScores.length} phrase${sessionScores.length !== 1 ? 's' : ''}`;
-    $('completion-msg').textContent = avg >= 80 ? 'Outstanding!' : avg >= 60 ? 'Great practice!' : 'Keep going!';
-    $('progress-bar').style.width = '100%';
+    $('completion-msg').textContent = avg >= 80 ? 'Excellent' : avg >= 60 ? 'Good practice' : 'Keep going';
+    $('progress-bar').style.transform = 'scaleX(1)';
     show('complete');
   }
 
@@ -487,7 +561,7 @@ const App = (() => {
     $('btn-phonetic').addEventListener('click', () => {
       phoneticVisible = !phoneticVisible;
       $('phrase-phonetic').style.display = phoneticVisible ? 'block' : 'none';
-      $('btn-phonetic').textContent = phoneticVisible ? '🔤 Hide hint' : '🔤 Show pronunciation hint';
+      $('phonetic-label').textContent = phoneticVisible ? 'Hide hint' : 'Show pronunciation hint';
     });
     $('btn-prev').addEventListener('click', prevPhrase);
     $('btn-next').addEventListener('click', nextPhrase);
@@ -522,12 +596,12 @@ const App = (() => {
     try { await ftRecorder.init(); } catch (e) { $('ft-transcript').textContent = e.message; return; }
 
     ftRecording = true;
-    $('ft-record-btn').classList.add('recording');
-    $('ft-record-btn').textContent = '⏹';
+    setRecordingUI($('ft-record-btn'), true);
     $('ft-record-label').textContent = 'Recording… tap to stop';
     $('ft-stats').style.display = 'none';
     $('ft-transcript').style.color = 'var(--muted)';
     $('ft-transcript').textContent = ftFullText || '…listening…';
+    startMeter(ftRecorder, $('ft-meter'), () => ftRecording);
 
     const ftStart = Date.now();
     ftTimer = setInterval(() => { $('ft-timer').textContent = ((Date.now() - ftStart) / 1000).toFixed(1) + 's'; }, 100);
@@ -539,8 +613,8 @@ const App = (() => {
     ftRecorder.onStop = async (audioBuffer) => {
       clearInterval(ftTimer);
       ftRecording = false;
-      $('ft-record-btn').classList.remove('recording');
-      $('ft-record-btn').textContent = '🎙️';
+      cancelMeter();
+      setRecordingUI($('ft-record-btn'), false);
       $('ft-record-label').textContent = 'Tap to record more';
       $('ft-timer').textContent = '';
 
@@ -555,7 +629,7 @@ const App = (() => {
       if (ftFullText) { $('ft-stats').textContent = `${words} word${words !== 1 ? 's' : ''}`; $('ft-stats').style.display = 'block'; }
     };
 
-    ftRecorder.onError = () => { clearInterval(ftTimer); ftRecording = false; $('ft-record-btn').classList.remove('recording'); $('ft-record-btn').textContent = '🎙️'; };
+    ftRecorder.onError = () => { clearInterval(ftTimer); ftRecording = false; setRecordingUI($('ft-record-btn'), false); resetMeter($('ft-meter')); };
     ftRecorder.start(60000);
   }
 
@@ -570,9 +644,9 @@ const App = (() => {
     $('ft-transcript').textContent = 'Tap record and speak freely. Your words will appear here.';
     $('ft-stats').style.display = 'none';
     $('ft-timer').textContent = '';
-    $('ft-record-btn').classList.remove('recording');
-    $('ft-record-btn').textContent = '🎙️';
+    setRecordingUI($('ft-record-btn'), false);
     $('ft-record-label').textContent = 'Tap to record';
+    resetMeter($('ft-meter'));
   }
 
   return { init };

@@ -3,7 +3,7 @@
     {
       "id": "greetings",
       "title": "Greetings & Introductions",
-      "icon": "👋",
+      "icon": "hand",
       "level": "Beginner",
       "phrases": [
         { "text": "Hello, how are you?", "translation": "Halo, apa kabar?", "phonetic": "heh-LOH, how ar YOO", "expectedDurationMs": 1800 },
@@ -19,7 +19,7 @@
     {
       "id": "daily",
       "title": "Daily Conversations",
-      "icon": "💬",
+      "icon": "message-circle",
       "level": "Beginner",
       "phrases": [
         { "text": "What time is it?", "translation": "Jam berapa sekarang?", "phonetic": "wut TIME iz it", "expectedDurationMs": 1600 },
@@ -35,7 +35,7 @@
     {
       "id": "work",
       "title": "Work & School",
-      "icon": "📚",
+      "icon": "briefcase",
       "level": "Intermediate",
       "phrases": [
         { "text": "I have a question.", "translation": "Saya punya pertanyaan.", "phonetic": "eye hav uh KWES-chun", "expectedDurationMs": 1700 },
@@ -51,7 +51,7 @@
     {
       "id": "shopping",
       "title": "Shopping & Money",
-      "icon": "🛒",
+      "icon": "cart",
       "level": "Beginner",
       "phrases": [
         { "text": "How much does this cost?", "translation": "Berapa harga ini?", "phonetic": "how MUCH duz this KAWST", "expectedDurationMs": 2000 },
@@ -67,7 +67,7 @@
     {
       "id": "directions",
       "title": "Asking for Directions",
-      "icon": "🗺️",
+      "icon": "map",
       "level": "Beginner",
       "phrases": [
         { "text": "Where is the nearest hospital?", "translation": "Di mana rumah sakit terdekat?", "phonetic": "wair iz thuh NEER-est HOS-pit-ul", "expectedDurationMs": 2400 },
@@ -83,7 +83,7 @@
     {
       "id": "food",
       "title": "Food & Restaurant",
-      "icon": "🍽️",
+      "icon": "utensils",
       "level": "Beginner",
       "phrases": [
         { "text": "A table for two, please.", "translation": "Meja untuk dua orang, tolong.", "phonetic": "uh TAY-bul for TOO, pleez", "expectedDurationMs": 2000 },
@@ -99,7 +99,7 @@
     {
       "id": "health",
       "title": "Health & Body",
-      "icon": "🏥",
+      "icon": "heart",
       "level": "Intermediate",
       "phrases": [
         { "text": "I have a headache.", "translation": "Kepala saya sakit.", "phonetic": "eye hav uh HED-ayk", "expectedDurationMs": 1700 },
@@ -115,7 +115,7 @@
     {
       "id": "travel",
       "title": "Travel & Transport",
-      "icon": "✈️",
+      "icon": "plane",
       "level": "Intermediate",
       "phrases": [
         { "text": "Where is the train station?", "translation": "Di mana stasiun kereta?", "phonetic": "wair iz thuh TRAYN STAY-shun", "expectedDurationMs": 2100 },

@@ -21,8 +21,7 @@ function scoreRecording({ transcript, expectedText, audioBuffer, expectedDuratio
   if (rms < 0.005 || speechRatio < 0.08) {
     return {
       score: 0,
-      emoji: '🔇',
-      message: "We couldn't hear you. Try speaking louder or closer to the mic.",
+      message: "We couldn't hear you. Try speaking louder or closer to the mic",
       wordResults: null,
     };
   }
@@ -161,25 +160,25 @@ function buildFeedback(score, wordResults, durationScore, actualMs, expectedMs) 
   const missing = wordResults ? wordResults.filter(w => w.status === 'missing') : [];
   const r = actualMs / Math.max(expectedMs, 300);
 
-  if (score >= 85) return { emoji: '⭐', message: 'Excellent! Every word was clear.' };
-  if (score >= 70) return { emoji: '👍', message: missing.length ? `Watch these words: ${missing.map(w => '"' + w.word + '"').join(', ')}` : 'Good! Keep practicing.' };
+  if (score >= 85) return { message: 'Every word was clear' };
+  if (score >= 70) return { message: missing.length ? `Watch: ${missing.map(w => '"' + w.word + '"').join(', ')}` : 'Keep practicing' };
 
   if (missing.length > 0) {
-    return { emoji: '💬', message: `Missed: ${missing.map(w => '"' + w.word + '"').join(', ')}. Listen again and try.` };
+    return { message: `Missed: ${missing.map(w => '"' + w.word + '"').join(', ')}. Listen again and try` };
   }
-  if (durationScore < 50 && r < 0.65) return { emoji: '⚡', message: 'Too short — try saying the full phrase.' };
-  if (durationScore < 50 && r > 1.5) return { emoji: '🐢', message: 'Try to match the speed of the example.' };
-  return { emoji: '🎯', message: 'Keep going! Listen to the example once more, then retry.' };
+  if (durationScore < 50 && r < 0.65) return { message: 'Too short — say the full phrase' };
+  if (durationScore < 50 && r > 1.5) return { message: 'Match the speed of the example' };
+  return { message: 'Listen to the example once more, then retry' };
 }
 
 function heuristicFeedback(score, durationScore, volumeScore, actualMs, expectedMs) {
   const r = actualMs / Math.max(expectedMs, 300);
-  if (score >= 80) return { emoji: '⭐', message: 'Great effort!' };
-  if (volumeScore < 30) return { emoji: '📢', message: 'Speak louder and more clearly.' };
-  if (r < 0.5) return { emoji: '⚡', message: 'Too short — try saying the full phrase.' };
-  if (r > 2.0) return { emoji: '🐢', message: 'Try to speak at a more natural pace.' };
-  if (score >= 55) return { emoji: '👍', message: 'Good effort! Listen and try again.' };
-  return { emoji: '🎯', message: 'Listen to the example first, then repeat.' };
+  if (score >= 80) return { message: 'Good effort' };
+  if (volumeScore < 30) return { message: 'Speak louder and clearer' };
+  if (r < 0.5) return { message: 'Too short — say the full phrase' };
+  if (r > 2.0) return { message: 'Try a more natural pace' };
+  if (score >= 55) return { message: 'Good — listen and try again' };
+  return { message: 'Listen to the example first, then repeat' };
 }
 
 window.Scorer = { scoreRecording };

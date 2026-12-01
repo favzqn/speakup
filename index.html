@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>SpeakUp – English Practice</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1565c0">
+  <meta name="theme-color" content="#0b0d14">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,19 +15,24 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --blue:   #1565c0;
-      --blue2:  #1e88e5;
-      --green:  #2e7d32;
-      --green2: #43a047;
-      --red:    #c62828;
-      --red2:   #e53935;
-      --yellow: #f9a825;
-      --bg:     #0d1117;
-      --card:   #161b22;
-      --card2:  #21262d;
-      --text:   #e6edf3;
-      --muted:  #8b949e;
-      --radius: 14px;
+      --bg:       #0b0d14;
+      --card:     #11141c;
+      --raised:   #1a1e28;
+      --text:     #eef0f5;
+      --text2:    #a3a9b8;
+      --muted:    #7a8296;
+      --line:     rgba(238,240,245,0.08);
+      --accent:   #1565c0;
+      --accent-ink:#4d9be6;
+      --pos:      #4cc38a;
+      --warn:     #d9a441;
+      --neg:      #e5484d;
+      --red:      #e5484d;
+      --red-dark: #a41e24;
+      --r-btn:    10px;
+      --r-card:   14px;
+      --ease:     cubic-bezier(0.22, 1, 0.36, 1);
+      --mono:     ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     body {
@@ -44,199 +49,280 @@
       overscroll-behavior: none;
     }
 
+    .hide { display: none !important; }
+    .ic { width: 18px; height: 18px; flex-shrink: 0; display: block; }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
     /* ── Screens ─────────────────────────────────────────────────────── */
     .screen { display: none; width: 100%; min-height: 100dvh; padding: 24px 20px; flex-direction: column; }
     .screen.active { display: flex; }
 
-    /* ── Home ────────────────────────────────────────────────────────── */
-    .home-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
-    .app-icon { font-size: 72px; }
-    .app-title { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
-    .app-sub { font-size: 16px; color: var(--muted); line-height: 1.5; max-width: 280px; }
-    .home-footer { text-align: center; padding-bottom: 16px; font-size: 12px; color: var(--muted); }
-
     /* ── Buttons ─────────────────────────────────────────────────────── */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 16px 24px; border: none; border-radius: var(--radius);
-      font-size: 16px; font-weight: 600; cursor: pointer; width: 100%;
-      transition: filter 0.15s, transform 0.1s; touch-action: manipulation;
-      text-decoration: none;
+      min-height: 48px; padding: 12px 20px; border: none; border-radius: var(--r-btn);
+      font-size: 15px; font-weight: 500; cursor: pointer; width: 100%;
+      transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease),
+                  color 0.15s var(--ease), transform 0.15s var(--ease), opacity 0.15s var(--ease);
+      touch-action: manipulation;
     }
-    .btn:active { transform: scale(0.97); filter: brightness(0.88); }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; pointer-events: none; }
-    .btn-primary { background: var(--blue2); color: #fff; }
-    .btn-outline  { background: transparent; color: var(--text); border: 1.5px solid rgba(255,255,255,0.18); }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
+    .btn-primary:active { filter: brightness(0.92); }
+    .btn-outline { background: var(--raised); color: var(--text); border: 1px solid var(--line); }
+    .btn-outline:active { background: #212633; }
+
+    /* ── Icons / sprite ──────────────────────────────────────────────── */
+    .back-btn {
+      width: 32px; height: 32px; margin-left: -6px; display: flex; align-items: center; justify-content: center;
+      background: none; border: none; color: var(--text2); cursor: pointer; border-radius: 8px;
+      transition: color 0.15s var(--ease);
+    }
+    .back-btn:hover { color: var(--text); }
+    .back-btn .ic { width: 20px; height: 20px; }
+
+    /* ── Home ────────────────────────────────────────────────────────── */
+    .home-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+    .brand { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .brand-mark { width: 28px; height: 28px; color: var(--text2); }
+    .app-title { font-size: 36px; font-weight: 600; line-height: 1.1; }
+    .brand-wave { display: flex; align-items: center; gap: 2px; height: 20px; }
+    .brand-wave i { display: block; width: 2px; height: 20px; border-radius: 1px; background: var(--muted); opacity: 0.6; transform: scaleY(0.1); transform-origin: center; }
+    .app-sub { font-size: 15px; color: var(--text2); line-height: 1.5; max-width: 300px; }
+    .streak-card { width: 100%; max-width: 320px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; text-align: left; }
+    .streak-row { display: flex; align-items: center; gap: 8px; color: var(--text2); }
+    .streak-row .ic { color: var(--warn); }
+    .streak-text { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .streak-sub { font-size: 13px; color: var(--text2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .bar-track { margin-top: 12px; height: 6px; background: rgba(238,240,245,0.08); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
+    .hero-btn { max-width: 320px; }
+    .home-footer { text-align: center; padding-bottom: 16px; font-size: 12px; color: var(--muted); }
+
+    /* ── Model download card ─────────────────────────────────────────── */
+    .model-card { width: 100%; max-width: 320px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; text-align: left; }
+    .model-head { display: flex; align-items: center; gap: 12px; }
+    .icon-box { width: 36px; height: 36px; border-radius: 8px; background: var(--raised); display: flex; align-items: center; justify-content: center; color: var(--text2); flex-shrink: 0; }
+    .model-title { font-size: 14px; font-weight: 500; }
+    .model-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .dl-progress { display: none; margin-top: 12px; }
+    .dl-label { font-size: 12px; color: var(--text2); margin-top: 6px; }
+    .model-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .model-actions .btn { min-height: 40px; font-size: 14px; padding: 8px 12px; }
+    .model-actions .btn-primary { flex: 2; }
+    .model-actions .btn-outline { flex: 1; }
+
+    /* ── Screen head ─────────────────────────────────────────────────── */
+    .screen-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .screen-title { font-size: 22px; font-weight: 500; }
 
     /* ── Lesson list ─────────────────────────────────────────────────── */
-    .screen-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
     .lesson-card {
-      background: var(--card); border-radius: var(--radius); padding: 18px 16px;
-      margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 14px;
-      border: 1px solid rgba(255,255,255,0.06); transition: background 0.15s;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
+      padding: 16px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px;
+      transition: background-color 0.15s var(--ease);
     }
-    .lesson-card:active { background: var(--card2); }
-    .lesson-icon { font-size: 30px; flex-shrink: 0; }
-    .lesson-info { flex: 1; min-width: 0; }
-    .lesson-name { font-size: 17px; font-weight: 600; }
-    .lesson-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
-    .lesson-prog { font-size: 13px; color: var(--green2); margin-top: 3px; }
-    .lesson-arrow { font-size: 22px; color: var(--muted); flex-shrink: 0; }
+    .lesson-card:active { background: var(--raised); }
+    .lesson-name { font-size: 15px; font-weight: 500; }
+    .lesson-meta { font-size: 13px; color: var(--text2); margin-top: 2px; }
+    .lesson-prog { font-size: 13px; color: var(--accent-ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .lesson-arrow { color: var(--muted); display: flex; }
+    .lesson-arrow .ic { width: 16px; height: 16px; }
 
-    /* ── Practice header ─────────────────────────────────────────────── */
-    .practice-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-    .back-btn { background: none; border: none; color: var(--text); font-size: 26px; cursor: pointer; padding: 2px 6px 2px 0; line-height: 1; }
-    .practice-title { font-size: 17px; font-weight: 600; flex: 1; }
-    .phrase-counter { font-size: 13px; color: var(--muted); white-space: nowrap; }
-
-    /* ── Progress bar ────────────────────────────────────────────────── */
-    .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-bottom: 20px; }
-    .progress-bar { height: 100%; background: var(--blue2); border-radius: 2px; transition: width 0.4s ease; }
+    /* ── Practice header / progress ──────────────────────────────────── */
+    .practice-header { display: flex; align-items: center; gap: 8px; }
+    .practice-title { font-size: 15px; font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .phrase-counter { font-family: var(--mono); font-size: 13px; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 3px; background: var(--line); border-radius: 2px; margin: 16px 0; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--accent); border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
 
     /* ── Phrase card ─────────────────────────────────────────────────── */
     .phrase-card {
-      background: var(--card); border-radius: var(--radius); padding: 28px 22px;
-      margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.07);
-      min-height: 140px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
+      padding: 24px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px;
     }
-    .phrase-text { font-size: 26px; font-weight: 700; line-height: 1.35; }
-    .phrase-translation { font-size: 15px; color: var(--muted); }
+    .phrase-text { font-size: 24px; font-weight: 500; line-height: 1.35; }
+    .phrase-translation { font-size: 14px; color: var(--text2); line-height: 1.5; }
+    .phrase-phonetic { font-family: var(--mono); font-size: 13px; color: var(--text2); background: var(--raised); border-radius: 8px; padding: 8px 10px; }
+    .hint-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: var(--text2); font-size: 13px; cursor: pointer; padding: 4px 0; transition: color 0.15s var(--ease); }
+    .hint-btn:hover { color: var(--text); }
+    .hint-btn .ic { width: 16px; height: 16px; }
 
-    /* ── Listen button ───────────────────────────────────────────────── */
-    #listen-btn {
-      background: var(--card); border: 1.5px solid var(--blue2); color: var(--blue2);
-      margin-bottom: 4px;
-    }
-    #listen-btn.playing { background: rgba(30,136,229,0.12); }
+    /* ── Level meter (signature) ─────────────────────────────────────── */
+    .meter { display: flex; align-items: center; justify-content: center; gap: 2px; height: 24px; width: 100%; margin-top: 12px; }
+    .meter i { display: block; width: 2px; height: 24px; border-radius: 1px; background: var(--accent-ink); transform: scaleY(0.06); transform-origin: center; transition: transform 0.1s linear; }
+    .meter.idle i { background: var(--muted); opacity: 0.5; }
+
+    /* ── Listen row ──────────────────────────────────────────────────── */
+    .listen-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .listen-btn { flex: 1; }
+    .listen-btn.playing { background: var(--raised); color: var(--accent-ink); border-color: rgba(77,155,230,0.35); }
+    .slow-btn { width: auto; min-width: 64px; font-family: var(--mono); font-size: 14px; }
 
     /* ── Record section ──────────────────────────────────────────────── */
-    .record-section { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; }
+    .record-section { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 0; }
+    #screen-practice .record-section { flex: 1; justify-content: center; }
     .record-btn {
-      width: 80px; height: 80px; border-radius: 50%; border: none;
-      background: var(--red2); cursor: pointer;
-      display: flex; align-items: center; justify-content: center; font-size: 30px;
-      box-shadow: 0 4px 20px rgba(229,57,53,0.4); transition: all 0.2s;
+      width: 72px; height: 72px; border-radius: 50%; border: none;
+      background: var(--red); color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
       touch-action: manipulation;
     }
-    .record-btn.recording {
-      background: var(--red); animation: pulse 1.2s ease-in-out infinite;
-    }
-    .record-btn:disabled { background: #333; box-shadow: none; }
-    @keyframes pulse {
-      0%,100% { box-shadow: 0 0 0 6px rgba(229,57,53,0.25); }
-      50%      { box-shadow: 0 0 0 18px rgba(229,57,53,0.08); }
-    }
-    .record-label { font-size: 14px; color: var(--muted); }
-    .timer-display { font-size: 18px; font-weight: 600; color: var(--red2); font-variant-numeric: tabular-nums; min-height: 26px; }
+    .record-btn .ic { width: 26px; height: 26px; }
+    .record-btn:active { transform: scale(0.97); }
+    .record-btn.recording { background: var(--red-dark); }
+    .record-btn:disabled { background: var(--raised); color: var(--muted); }
+    .record-label { font-size: 13px; color: var(--text2); }
+    .timer-display { font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--text2); font-variant-numeric: tabular-nums; min-height: 20px; }
+    .timer-display.live { color: var(--neg); }
+    .live-transcript { min-height: 20px; text-align: center; font-size: 15px; color: var(--text2); padding: 0 8px; }
 
     /* ── Status / feedback ───────────────────────────────────────────── */
-    .status-msg { text-align: center; font-size: 14px; color: var(--muted); min-height: 20px; margin-bottom: 16px; }
-
-    .feedback-card {
-      display: none; background: var(--card); border-radius: var(--radius);
-      padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.07);
-    }
+    .status-msg { text-align: center; font-size: 13px; color: var(--text2); min-height: 18px; margin-bottom: 16px; }
+    .feedback-card { display: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px; margin-bottom: 16px; }
     .feedback-card.visible { display: block; }
-
-    .score-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .score-row { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
     .score-circle {
-      width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
+      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--raised); border: 1px solid var(--line);
+      font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums;
     }
-    .score-circle.high { background: rgba(46,125,50,0.2);  color: var(--green2); border: 2px solid var(--green2); }
-    .score-circle.mid  { background: rgba(249,168,37,0.2); color: var(--yellow); border: 2px solid var(--yellow); }
-    .score-circle.low  { background: rgba(198,40,40,0.2);  color: var(--red2);   border: 2px solid var(--red2); }
-    .feedback-body { flex: 1; min-width: 0; }
-    .feedback-emoji { font-size: 24px; }
-    .feedback-message { font-size: 15px; line-height: 1.5; margin-top: 4px; }
-
-    /* ── Word diff ───────────────────────────────────────────────────── */
-    #word-diff { margin-top: 14px; font-size: 18px; font-weight: 600; line-height: 1.8; }
-    .word { padding: 2px 4px; border-radius: 4px; }
-    .word-correct { color: var(--green2); }
-    .word-missing  { color: var(--red2); text-decoration: underline wavy; }
-    .word-wrong    { color: var(--yellow); }
+    .score-circle.high { color: var(--pos); }
+    .score-circle.mid  { color: var(--warn); }
+    .score-circle.low  { color: var(--neg); }
+    .feedback-message { font-size: 15px; line-height: 1.5; color: var(--text); }
+    .history-dots { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .history-label { font-size: 12px; color: var(--text2); margin-right: 2px; }
+    .hdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .hdot-high { background: var(--pos); }
+    .hdot-mid  { background: var(--warn); }
+    .hdot-low  { background: var(--neg); }
+    .word-diff { font-size: 17px; font-weight: 500; line-height: 1.8; }
+    .word { padding: 0 2px; border-radius: 4px; }
+    .word-correct { color: var(--pos); }
+    .word-missing { color: var(--neg); text-decoration: underline wavy; text-underline-offset: 3px; }
+    .word-wrong   { color: var(--warn); }
+    .transcript-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .row-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+    .transcript-text { font-size: 15px; line-height: 1.5; color: var(--text); }
 
     /* ── Nav row ─────────────────────────────────────────────────────── */
-    .nav-row { display: flex; gap: 10px; margin-top: auto; padding-top: 8px; }
-    .nav-row .btn { flex: 1; }
+    .nav-row { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .nav-row .btn { flex: 1; min-height: 44px; }
+    .nav-row .ic { width: 16px; height: 16px; }
 
     /* ── Completion ──────────────────────────────────────────────────── */
-    .complete-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
-    .complete-icon { font-size: 80px; }
-    .complete-title { font-size: 28px; font-weight: 800; }
-    .complete-sub { font-size: 16px; color: var(--muted); }
-    .final-score { font-size: 64px; font-weight: 900; color: var(--green2); line-height: 1; }
-    .final-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .complete-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+    .complete-mark { width: 40px; height: 40px; color: var(--text2); }
+    .complete-title { font-size: 24px; font-weight: 500; }
+    .complete-sub { font-size: 14px; color: var(--text2); }
+    .final-score { font-size: 56px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+    .final-score.high { color: var(--pos); }
+    .final-score.mid  { color: var(--warn); }
+    .final-score.low  { color: var(--neg); }
+    .final-label { font-size: 13px; color: var(--text2); }
+    .completion-msg { font-size: 15px; font-weight: 500; color: var(--text); }
 
-    /* ── History dots ────────────────────────────────────────────────── */
-    .hdot {
-      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
-      display: inline-block;
-    }
-    .hdot-high { background: var(--green2); }
-    .hdot-mid  { background: var(--yellow); }
-    .hdot-low  { background: var(--red2); }
+    /* ── Free talk ───────────────────────────────────────────────────── */
+    .ft-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 20px; margin-bottom: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .ft-transcript { font-size: 18px; line-height: 1.6; color: var(--text); flex: 1; min-height: 120px; }
+    .ft-stats { font-size: 13px; color: var(--text2); border-top: 1px solid var(--line); padding-top: 10px; font-variant-numeric: tabular-nums; }
+    .ft-card .meter { margin-top: 0; }
 
-    /* ── Offline / install banners ───────────────────────────────────── */
-    .top-banner { width: 100%; text-align: center; padding: 10px 16px; font-size: 13px; font-weight: 500; }
-    .offline-banner { background: rgba(249,168,37,0.15); color: var(--yellow); }
-    .offline-banner.hidden { display: none; }
-    #install-btn { display: none; background: rgba(30,136,229,0.15); border: 1px solid var(--blue2); color: var(--blue2); margin-top: 12px; }
+    /* ── Offline banner ──────────────────────────────────────────────── */
+    .top-banner { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; font-size: 13px; background: var(--raised); border-bottom: 1px solid var(--line); color: var(--warn); }
+    .top-banner .ic { width: 14px; height: 14px; }
+    .top-banner.hidden { display: none; }
+    #install-btn { display: none; }
   </style>
 </head>
 <body>
 
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="12" rx="3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12-7.5a1 1 0 0 0 0-1.74l-12-7.5A1 1 0 0 0 7 4.5Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+</defs></svg>
+
 <!-- Offline indicator -->
-<div id="offline-banner" class="top-banner offline-banner hidden">⚡ Offline — app still works</div>
+<div id="offline-banner" class="top-banner hidden"><svg class="ic"><use href="#i-wifi-off"/></svg>Offline — app still works</div>
 
 <!-- ── Home ──────────────────────────────────────────────────────────────── -->
 <div id="screen-home" class="screen active">
   <div class="home-hero">
-    <div class="app-icon">🎙️</div>
-    <div class="app-title">SpeakUp</div>
-    <div class="app-sub">Practice English by listening and repeating. Build confidence step by step.</div>
-    <div id="streak-badge" style="display:none;background:var(--card);border-radius:var(--radius);padding:14px 24px;border:1px solid rgba(255,255,255,0.07);min-width:240px">
-      <div style="font-size:24px;font-weight:800" id="streak-text"></div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px" id="streak-sub"></div>
-      <div style="margin-top:10px;height:6px;background:rgba(255,255,255,0.08);border-radius:3px">
-        <div id="daily-bar" style="height:100%;background:var(--green2);border-radius:3px;transition:width 0.4s ease;width:0%"></div>
-      </div>
+    <div class="brand">
+      <svg class="brand-mark"><use href="#i-mic"/></svg>
+      <div class="app-title">SpeakUp</div>
+      <div class="brand-wave" id="brand-wave" aria-hidden="true"></div>
     </div>
-    <button id="btn-start" class="btn btn-primary" style="max-width:280px;margin-top:8px">Start Practicing</button>
-    <button id="btn-freetalk" class="btn btn-outline" style="max-width:280px">🗣️ Free Talk</button>
-    <button id="install-btn" class="btn" style="max-width:280px">📲 Add to Home Screen</button>
+    <div class="app-sub">Practice English by listening and repeating. Build confidence step by step.</div>
+
+    <div id="streak-badge" class="streak-card" style="display:none">
+      <div class="streak-row">
+        <svg class="ic" id="streak-flame"><use href="#i-flame"/></svg>
+        <svg class="ic hide" id="streak-target"><use href="#i-target"/></svg>
+        <span id="streak-text" class="streak-text"></span>
+      </div>
+      <div id="streak-sub" class="streak-sub"></div>
+      <div class="bar-track"><div id="daily-bar" class="bar-fill"></div></div>
+    </div>
+
+    <button id="btn-start" class="btn btn-primary hero-btn">Start Practicing</button>
+    <button id="btn-freetalk" class="btn btn-outline hero-btn"><svg class="ic"><use href="#i-message-circle"/></svg>Free Talk</button>
+    <button id="install-btn" class="btn btn-outline hero-btn"><svg class="ic"><use href="#i-smartphone"/></svg>Add to Home Screen</button>
 
     <!-- Offline model download card — shown on first open -->
-    <div id="offline-model-card" style="display:none;width:100%;max-width:320px;background:var(--card);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius);padding:16px 18px">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-        <span style="font-size:22px">📥</span>
+    <div id="offline-model-card" class="model-card" style="display:none">
+      <div class="model-head">
+        <div class="icon-box"><svg class="ic"><use href="#i-download"/></svg></div>
         <div>
-          <div style="font-size:14px;font-weight:700">Download offline model</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">~40 MB · one-time · works without internet</div>
+          <div class="model-title">Download offline model</div>
+          <div class="model-sub">~40 MB · one-time · works without internet</div>
         </div>
       </div>
-      <div id="dl-progress-wrap" style="display:none;margin-bottom:10px">
-        <div style="height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden">
-          <div id="dl-bar" style="height:100%;width:0%;background:var(--blue2);border-radius:3px;transition:width 0.3s"></div>
-        </div>
-        <div id="dl-label" style="font-size:12px;color:var(--muted);margin-top:5px">Downloading…</div>
+      <div id="dl-progress-wrap" class="dl-progress">
+        <div class="bar-track" style="margin-top:0"><div id="dl-bar" class="bar-fill"></div></div>
+        <div id="dl-label" class="dl-label">Downloading…</div>
       </div>
-      <div style="display:flex;gap:8px;margin-top:4px">
-        <button id="btn-dl-model" class="btn btn-primary" style="flex:2;padding:10px 12px;font-size:14px">Download now</button>
-        <button id="btn-dl-skip"  class="btn btn-outline" style="flex:1;padding:10px 12px;font-size:14px">Skip</button>
+      <div class="model-actions">
+        <button id="btn-dl-model" class="btn btn-primary">Download now</button>
+        <button id="btn-dl-skip" class="btn btn-outline">Skip</button>
       </div>
     </div>
   </div>
 
-  <div class="home-footer" style="margin-top:16px">Free · Offline-capable · No account needed</div>
+  <div class="home-footer">Free · Offline-capable · No account needed</div>
 </div>
 
 <!-- ── Lessons ────────────────────────────────────────────────────────────── -->
 <div id="screen-lessons" class="screen">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
-    <button class="back-btn" id="btn-back-home">‹</button>
-    <div class="screen-title" style="margin-bottom:0">Choose a Lesson</div>
+  <div class="screen-head">
+    <button class="back-btn" id="btn-back-home"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+    <div class="screen-title">Choose a Lesson</div>
   </div>
   <div id="lesson-list"></div>
 </div>
@@ -244,96 +330,97 @@
 <!-- ── Practice ───────────────────────────────────────────────────────────── -->
 <div id="screen-practice" class="screen">
   <div class="practice-header">
-    <button class="back-btn" id="btn-back-lessons">‹</button>
+    <button class="back-btn" id="btn-back-lessons"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
     <div id="practice-title" class="practice-title"></div>
     <div id="phrase-counter" class="phrase-counter"></div>
   </div>
 
   <div class="progress-track">
-    <div id="progress-bar" class="progress-bar" style="width:0%"></div>
+    <div id="progress-bar" class="progress-bar"></div>
   </div>
 
   <div class="phrase-card">
     <div id="phrase-text" class="phrase-text"></div>
     <div id="phrase-translation" class="phrase-translation"></div>
-    <div id="phrase-phonetic" style="display:none;font-size:14px;color:var(--blue2);margin-top:8px;font-style:italic"></div>
-    <button id="btn-phonetic" style="display:none;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 0 0;text-align:left">🔤 Show pronunciation hint</button>
+    <div id="phrase-phonetic" class="phrase-phonetic" style="display:none"></div>
+    <button id="btn-phonetic" class="hint-btn" style="display:none"><svg class="ic"><use href="#i-ear"/></svg><span id="phonetic-label">Show pronunciation hint</span></button>
+    <div class="meter idle" id="level-meter" aria-hidden="true"></div>
   </div>
 
-  <div style="display:flex;gap:8px;margin-bottom:4px">
-    <button id="listen-btn" class="btn" style="flex:1">▶ Listen</button>
-    <button id="slow-btn" class="btn btn-outline" style="width:auto;padding:16px 14px" title="Slow speed">🐢</button>
+  <div class="listen-row">
+    <button id="listen-btn" class="btn btn-outline listen-btn"><svg class="ic" id="listen-ic"><use href="#i-play"/></svg><span id="listen-label">Listen</span></button>
+    <button id="slow-btn" class="btn btn-outline slow-btn" title="Slow speed">0.6×</button>
   </div>
 
   <div class="record-section">
-    <button id="record-btn" class="record-btn">🎙️</button>
+    <button id="record-btn" class="record-btn" aria-label="Record">
+      <svg class="ic"><use href="#i-mic"/></svg>
+      <svg class="ic hide"><use href="#i-stop"/></svg>
+    </button>
     <div id="record-label" class="record-label">Tap to record</div>
     <div id="timer-display" class="timer-display"></div>
+    <div id="live-transcript" class="live-transcript" style="display:none"></div>
   </div>
 
-  <div id="live-transcript" style="display:none;min-height:28px;text-align:center;font-size:16px;color:#8b949e;font-style:italic;margin-bottom:8px;padding:0 8px"></div>
   <div id="status-msg" class="status-msg"></div>
 
   <div id="feedback-card" class="feedback-card">
     <div class="score-row">
       <div id="score-circle" class="score-circle">—</div>
-      <div class="feedback-body">
-        <div id="feedback-emoji" class="feedback-emoji"></div>
-        <div id="feedback-message" class="feedback-message"></div>
-      </div>
+      <div id="feedback-message" class="feedback-message"></div>
     </div>
-    <div id="history-dots" style="display:none;margin-bottom:10px;display:flex;gap:6px;align-items:center">
-      <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Last tries</span>
-    </div>
-    <div id="word-diff" style="display:none"></div>
-    <div id="transcript-row" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07)">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin-bottom:6px">You said</div>
-      <div id="transcript-text" style="font-size:16px;color:var(--text);line-height:1.5"></div>
+    <div id="history-dots" class="history-dots" style="display:none"></div>
+    <div id="word-diff" class="word-diff" style="display:none"></div>
+    <div id="transcript-row" class="transcript-row" style="display:none">
+      <div class="row-label">You said</div>
+      <div id="transcript-text" class="transcript-text"></div>
     </div>
   </div>
 
   <div class="nav-row">
-    <button id="btn-prev" class="btn btn-outline" style="visibility:hidden">← Prev</button>
-    <button id="btn-next" class="btn btn-primary">Next →</button>
+    <button id="btn-prev" class="btn btn-outline" style="visibility:hidden"><svg class="ic"><use href="#i-chevron-left"/></svg>Prev</button>
+    <button id="btn-next" class="btn btn-primary"><span id="btn-next-label">Next</span><svg class="ic"><use href="#i-chevron-right"/></svg></button>
   </div>
 </div>
 
 <!-- ── Completion ─────────────────────────────────────────────────────────── -->
 <div id="screen-complete" class="screen">
   <div class="progress-track">
-    <div id="progress-bar-done" class="progress-bar" style="width:100%"></div>
+    <div id="progress-bar-done" class="progress-bar" style="transform:scaleX(1)"></div>
   </div>
   <div class="complete-hero">
-    <div class="complete-icon">🏆</div>
-    <div class="complete-title">Lesson Complete!</div>
+    <svg class="complete-mark"><use href="#i-award"/></svg>
+    <div class="complete-title">Lesson complete</div>
     <div class="final-score" id="final-score">0</div>
     <div class="final-label">average score</div>
     <div id="final-phrases" class="complete-sub"></div>
-    <div id="completion-msg" class="complete-sub" style="font-weight:600;color:var(--text)"></div>
+    <div id="completion-msg" class="completion-msg"></div>
   </div>
   <div class="nav-row">
-    <button id="btn-retry" class="btn btn-outline">Retry Lesson</button>
+    <button id="btn-retry" class="btn btn-outline">Retry lesson</button>
     <button id="btn-home" class="btn btn-primary">Home</button>
   </div>
 </div>
 
 <!-- ── Free Talk ───────────────────────────────────────────────────────────── -->
 <div id="screen-freetalk" class="screen">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
-    <button class="back-btn" id="btn-freetalk-back">‹</button>
-    <div class="screen-title" style="margin-bottom:0">Free Talk</div>
+  <div class="screen-head">
+    <button class="back-btn" id="btn-freetalk-back"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+    <div class="screen-title">Free Talk</div>
   </div>
 
-  <div style="background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.07);flex:1;display:flex;flex-direction:column;gap:12px">
-    <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted)">What you said</div>
-    <div id="ft-transcript" style="font-size:20px;font-weight:500;line-height:1.6;color:var(--text);flex:1;min-height:120px">
-      Tap record and speak freely. Your words will appear here.
-    </div>
-    <div id="ft-stats" style="display:none;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,0.07);padding-top:10px"></div>
+  <div class="ft-card">
+    <div class="row-label">What you said</div>
+    <div id="ft-transcript" class="ft-transcript">Tap record and speak freely. Your words will appear here.</div>
+    <div class="meter idle" id="ft-meter" aria-hidden="true"></div>
+    <div id="ft-stats" class="ft-stats" style="display:none"></div>
   </div>
 
   <div class="record-section">
-    <button id="ft-record-btn" class="record-btn">🎙️</button>
+    <button id="ft-record-btn" class="record-btn" aria-label="Record">
+      <svg class="ic"><use href="#i-mic"/></svg>
+      <svg class="ic hide"><use href="#i-stop"/></svg>
+    </button>
     <div id="ft-record-label" class="record-label">Tap to record</div>
     <div id="ft-timer" class="timer-display"></div>
   </div>

@@ -11,6 +11,9 @@ class Recorder {
     this.stream = null;
     this.audioCtx = null;
     this.mediaRecorder = null;
+    this.analyser = null;
+    this._src = null;
+    this._levelBuf = null;
     this.chunks = [];
     this.isRecording = false;
     this._stopTimer = null;
@@ -30,9 +33,26 @@ class Recorder {
         },
       });
       this.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      this.analyser = this.audioCtx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this._src = this.audioCtx.createMediaStreamSource(this.stream);
+      this._src.connect(this.analyser); // analyser only, not destination — no feedback
     } catch {
       throw new Error('Microphone access denied. Tap Allow when prompted.');
     }
+  }
+
+  /** Current input level, 0..~1 RMS from the mic. */
+  getLevel() {
+    if (!this.analyser) return 0;
+    if (!this._levelBuf) this._levelBuf = new Uint8Array(this.analyser.fftSize);
+    this.analyser.getByteTimeDomainData(this._levelBuf);
+    let sum = 0;
+    for (let i = 0; i < this._levelBuf.length; i++) {
+      const v = (this._levelBuf[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.sqrt(sum / this._levelBuf.length);
   }
 
   start(maxMs = 10000) {
